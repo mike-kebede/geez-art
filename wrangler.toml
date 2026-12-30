@@ -4,11 +4,21 @@ name = "geez-art"
 main = "cloudflare/worker.ts"
 compatibility_date = "2026-08-12"
 
+# Keep the original geez-art.*.workers.dev address alive: links to it are
+# already shared, and setting routes would otherwise switch it off.
+workers_dev = true
+
+# geezart.maleda.et is the app. maleda.et and www forward to it (cloudflare/worker.ts).
+# Needs maleda.et to be an active zone in the Cloudflare account first.
+routes = [
+  { pattern = "geezart.maleda.et", custom_domain = true },
+  { pattern = "maleda.et", custom_domain = true },
+  { pattern = "www.maleda.et", custom_domain = true },
+]
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-
-# Custom domain once the Hostinger subdomain is ready:
-#  [routes]
-#  pattern = "geez-art.yourdomain.com"
-#  custom_domain = true
+# Run the Worker before serving files, or maleda.et/ would serve the app
+# directly instead of forwarding.
+run_worker_first = true
